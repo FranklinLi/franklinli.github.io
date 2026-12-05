@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="apple-mobile-web-app-title" content="Walkthrough">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Walkthrough Grades</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE a work tool for one hand at a poster: calm, quick to tap, nothing to read twice
+   IDEA the Chapman 125 wall on December 5: a group-number tag over each taped poster, filled in as you grade
+   PICTURE the wall of poster tiles with their walkthrough scores; inside a group, the timer and one row of large score buttons
+   COLOUR the DATA 120 deck: grey ground, deck teal for the band and chosen scores, deck red for overtime and follow-ups, tape beige
+   TYPE Barlow Condensed for numbers and headings + Source Sans 3 (the closest web face to the deck's Myriad)
+   LAYOUT one column up to 680px; list: band, wall, summary, results, export; group: sticky bar, timer, score, notes */
+:root{color-scheme:light;--bg:#EDEDED;--panel:#fff;--ink:#141414;--mute:#5E5E5E;--rule:#C9C9C9;--band:#3F7781;--teal:#3B6C74;--on:#fff;--red:#821426;--tape:#DCCB9E;--chip:#F7F7F7}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#111617;--panel:#1B2223;--ink:#ECECEC;--mute:#A7AFB0;--rule:#3A4546;--band:#2B5960;--teal:#8CC2CA;--on:#fff;--red:#F08C9B;--tape:#7D7152;--chip:#222A2B}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#111617;--panel:#1B2223;--ink:#ECECEC;--mute:#A7AFB0;--rule:#3A4546;--band:#2B5960;--teal:#8CC2CA;--on:#fff;--red:#F08C9B;--tape:#7D7152;--chip:#222A2B}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Source Sans 3","Myriad Pro","Helvetica Neue",Arial,sans-serif;overflow-x:clip;-webkit-text-size-adjust:100%}
+.wrap{max-width:680px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3,.num{font-family:"Barlow Condensed","Myriad Pro Condensed","Avenir Next Condensed",sans-serif;letter-spacing:-.01em}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+[hidden]{display:none!important}
+.top{background:var(--band);color:var(--on);padding:22px 0 18px}
+.top h1{margin:0;font-size:40px;line-height:1.05;font-weight:700}
+.top p{margin:4px 0 0;font-size:16px;opacity:.95}
+.sync{display:inline-block;margin-top:10px;font-size:14px;font-weight:600;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.18);color:var(--on)}
+.sync.warn{background:#FFE2A8;color:#4A2E00}
+.wall{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px 14px;padding:26px 0 8px}
+@media (min-width:640px){.wall{grid-template-columns:repeat(7,minmax(0,1fr))}}
+.tile{display:flex;flex-direction:column;align-items:center;gap:10px;background:none;border:0;padding:0;text-align:center}
+.tag{font:700 15px/1 "Source Sans 3",sans-serif;background:var(--panel);border:1.5px solid var(--ink);padding:6px 8px;white-space:nowrap}
+.sheet{position:relative;display:flex;flex-direction:column;justify-content:center;align-items:center;width:100%;aspect-ratio:4/3;background:var(--panel);border:1px solid var(--rule);padding:6px;box-shadow:0 1px 0 var(--rule)}
+.sheet::before,.sheet::after{content:"";position:absolute;top:-5px;width:26px;height:10px;background:var(--tape);opacity:.9}
+.sheet::before{left:-8px;transform:rotate(-35deg)}
+.sheet::after{right:-8px;transform:rotate(35deg)}
+.tile.empty .sheet{background:transparent;border:1.5px dashed var(--rule);box-shadow:none}
+.tile.empty .sheet::before,.tile.empty .sheet::after{display:none}
+.sc{font:700 clamp(28px,8vw,36px)/1 "Barlow Condensed",sans-serif;color:var(--teal)}
+.tile.part .sc{color:var(--mute)}
+.tt{font-size:13px;line-height:1.2;color:var(--mute);margin-top:4px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere}
+.fl{font-size:13px;font-weight:700;color:var(--red);margin-top:2px}
+.tile.cur .tag{background:var(--band);color:var(--on);border-color:var(--band)}
+.sum{font-size:17px;margin:18px 0 12px}
+.sum b{font-weight:700}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 16px;border:1px solid var(--rule);border-radius:8px;background:var(--panel);font-weight:600;font-size:16px}
+.btn.primary{background:var(--band);border-color:var(--band);color:var(--on)}
+.btn.wide{width:100%}
+.btns{display:flex;flex-wrap:wrap;gap:10px}
+h2{font-size:28px;line-height:1.05;margin:34px 0 10px;font-weight:700}
+.scroll{overflow-x:auto;border-top:1px solid var(--rule)}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:8px 6px;border-bottom:1px solid var(--rule);text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+th{font-size:13px;font-weight:600;color:var(--mute);vertical-align:bottom;line-height:1.2}
+th:first-child,td:first-child{text-align:left}
+td.tot{font-weight:700}
+td a{color:var(--teal);font-weight:700}
+.muted{color:var(--mute)}
+.small{font-size:14px;color:var(--mute)}
+.msg{font-size:15px;min-height:22px;margin-top:8px;color:var(--teal);font-weight:600}
+textarea.csv{width:100%;height:140px;font:13px/1.4 ui-monospace,Menlo,monospace;border:1px solid var(--rule);border-radius:8px;padding:8px;background:var(--panel)}
+details.set{margin:30px 0 40px;border-top:1px solid var(--rule);padding-top:12px}
+details.set summary{font-weight:600;min-height:44px;display:flex;align-items:center;cursor:pointer}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.gbar{position:sticky;top:0;z-index:5;background:var(--band);color:var(--on);padding:8px 0 10px}
+.gbar .row{flex-wrap:nowrap}
+.back{display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:0 10px 0 4px;border:0;border-radius:8px;background:rgba(255,255,255,.14);color:var(--on);font-weight:600;white-space:nowrap}
+.gname{font:700 28px/1 "Barlow Condensed",sans-serif;white-space:nowrap}
+.gsub{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-top:4px;font-size:14px}
+.gsub .sync{margin:0}
+.field{display:block;margin:16px 0 0}
+.field span{display:block;font-size:14px;font-weight:600;color:var(--mute);margin-bottom:4px}
+.field input,.field textarea{width:100%;font-size:16px;padding:11px 12px;border:1px solid var(--rule);border-radius:8px;background:var(--panel)}
+.field textarea{min-height:96px;resize:vertical}
+.timer{margin-top:16px;background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:12px 14px 14px}
+.timer .row{flex-wrap:nowrap}
+.tlab{font-size:14px;font-weight:600;color:var(--mute)}
+.clock{font:700 56px/1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}
+.timer.over .clock,.timer.over .tlab{color:var(--red)}
+.track{height:8px;background:var(--chip);border-radius:4px;margin-top:10px;overflow:hidden}
+.track i{display:block;height:100%;width:0;background:var(--band)}
+.timer.over .track i{background:var(--red)}
+.cr{padding:16px 0 14px;border-bottom:1px solid var(--rule)}
+.crh{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.crh h3{margin:0;font-size:24px;line-height:1.1;font-weight:700}
+.crh h3 .mx{font-size:18px;color:var(--mute);font-weight:600;white-space:nowrap}
+.cd{margin:4px 0 10px;font-size:14px;line-height:1.35;color:var(--mute)}
+.step{display:flex;align-items:center;gap:4px;flex:none}
+.sb{width:44px;height:44px;border:1px solid var(--rule);border-radius:8px;background:var(--panel);font-size:22px;line-height:1}
+.val{min-width:44px;text-align:center;font:700 28px/1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}
+.val.unset{color:var(--rule)}
+.chips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.chip{min-height:58px;border:1px solid var(--rule);border-radius:8px;background:var(--chip);font:700 28px/1 "Barlow Condensed",sans-serif}
+.chip[aria-pressed=true]{background:var(--band);border-color:var(--band);color:var(--on)}
+.ask{margin:18px 0 0;padding:12px 14px;border-left:3px solid var(--band);background:var(--panel)}
+.ask b{display:block;font-size:14px;color:var(--mute);margin-bottom:4px}
+.ask ul{margin:0;padding-left:20px}
+.check{display:flex;align-items:center;gap:12px;min-height:48px;margin-top:10px;font-weight:600}
+.check input{width:24px;height:24px;accent-color:var(--red)}
+.foot{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:10px;margin:22px 0 40px}
+.bk{margin-top:12px}
+.bkpill{min-height:36px;margin-left:8px;border:0;border-radius:999px;padding:0 12px;background:#FFE2A8;color:#4A2E00;font-weight:700;font-size:14px;white-space:nowrap}
+.gsub .bkpill{margin-left:0}
+.btn.due{background:#FFE2A8;border-color:#D9A93F;color:#4A2E00}
+.sh{font-size:22px;margin:22px 0 4px}
+.hrow{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid var(--rule);font-size:15px}
+.hrow .btn{min-height:40px;flex:none}
+.vh{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
+label.btn{cursor:pointer}
+.toast{position:fixed;left:50%;bottom:max(16px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:9;display:flex;gap:14px;align-items:center;background:var(--ink);color:var(--bg);padding:10px 12px 10px 16px;border-radius:10px;font-weight:600;max-width:calc(100% - 32px)}
+.toast button{min-height:40px;border:0;border-radius:6px;padding:0 12px;background:var(--bg);color:var(--ink);font-weight:700}
+@media (prefers-reduced-motion:no-preference){.chip,.sb,.btn{transition:background-color .12s}}
+</style>
+</head>
+<body>
+<header class="top" id="top">
+  <div class="wrap">
+    <h1>Walkthrough Grades</h1>
+    <p>DATA 120, Saturday, December 5, 12:00 to 3:00 p.m., Chapman Hall 125</p>
+    <span class="sync" role="status">Saved on this phone</span><button class="bkpill" id="bkTop" type="button" hidden></button>
+  </div>
+</header>
+
+<main id="list" class="wrap">
+  <div class="wall" id="wall" aria-label="Groups on the wall"></div>
+  <p class="sum" id="sum" aria-live="polite"></p>
+  <button class="btn primary wide" id="nextUp" type="button"></button>
+  <div class="bk">
+    <button class="btn wide" id="backup" type="button">Back up</button>
+    <p class="small" id="bkNote"></p>
+  </div>
+
+  <h2>Results</h2>
+  <div class="scroll"><table id="res"></table></div>
+  <p class="small" id="resNote"></p>
+
+  <h2>Back up and export</h2>
+  <p class="small">Back up opens the phone's share sheet: save to Files (iCloud Drive), AirDrop to your Mac, or mail it to yourself. The file is a CSV, one row per group with the score out of 15, the walkthrough time, the follow-up mark and your notes. It opens in Excel and can be loaded back into this page.</p>
+  <div class="btns">
+    <button class="btn" id="backup2" type="button">Back up</button>
+    <button class="btn" id="copy" type="button">Copy CSV</button>
+  </div>
+  <div class="msg" id="msg" aria-live="polite"></div>
+  <textarea class="csv" id="csvBox" readonly hidden aria-label="CSV to copy"></textarea>
+
+  <details class="set">
+    <summary>Earlier versions and restoring</summary>
+    <p class="small">This phone keeps up to 40 earlier versions: one every few minutes while you grade, and one before anything is cleared, restored or loaded. Restoring also keeps a copy of what is there now, so nothing is lost by trying.</p>
+    <div id="hist"></div>
+    <div class="msg" id="histMsg" aria-live="polite"></div>
+    <h3 class="sh">Load a backup file</h3>
+    <p class="small">Pick a CSV saved with Back up, for example from Files or iCloud Drive. Groups in the file replace those on the phone.</p>
+    <label class="btn" for="loadFile">Choose a backup file</label><input class="vh" id="loadFile" type="file" accept=".csv,text/csv,text/comma-separated-values,text/plain">
+    <div class="msg" id="loadMsg" aria-live="polite"></div>
+  </details>
+
+  <details class="set" style="margin-top:0">
+    <summary>Settings</summary>
+    <div class="row" style="margin:8px 0">
+      <span>Number of groups</span>
+      <div class="step">
+        <button class="sb" id="cMinus" type="button" aria-label="One group fewer">&minus;</button>
+        <output class="val" id="cVal">21</output>
+        <button class="sb" id="cPlus" type="button" aria-label="One group more">+</button>
+      </div>
+    </div>
+    <p class="small">Walkthrough only, out of 15, as in the instructor copy of the poster rubric: a clear three-minute walkthrough and answers to questions, with every member taking part. Grades stay in this browser on this phone and go nowhere unless you back them up. Clearing Safari's history and website data erases them, so back up every few groups. On iPhone, the home-screen icon keeps its own copy, separate from Safari, so always open the page the same way.</p>
+    <button class="btn" id="wipe" type="button">Clear all grades on this phone</button>
+    <div class="msg" id="wipeMsg" aria-live="polite"></div>
+  </details>
+</main>
+
+<main id="grade" hidden>
+  <div class="gbar">
+    <div class="wrap">
+      <div class="row">
+        <button class="back" id="back" type="button"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4 6.5 10l6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Groups</button>
+        <div class="gname" id="gname">Group 1</div>
+      </div>
+      <div class="gsub"><span><button class="bkpill" id="bkPill" type="button" hidden></button></span><span class="sync">Saved on this phone</span></div>
+    </div>
+  </div>
+  <div class="wrap">
+    <div class="timer" id="timer">
+      <div class="row">
+        <div><div class="tlab" id="tlab">Walkthrough, 3 minutes</div><div class="clock" id="clock">3:00</div></div>
+        <div class="btns"><button class="btn primary" id="tgo" type="button">Start</button><button class="btn" id="treset" type="button">Reset</button></div>
+      </div>
+      <div class="track"><i id="tfill"></i></div>
+    </div>
+
+    <div id="crit"></div>
+
+    <div class="ask"><b>Questions to ask after the walkthrough</b>
+      <ul><li>What surprised you?</li><li>Who would disagree with your recommendation?</li><li>What would you change with more time?</li></ul>
+    </div>
+
+    <label class="field"><span>Poster title (optional)</span><input id="title" type="text" maxlength="140" autocomplete="off"></label>
+    <label class="field"><span>Notes</span><textarea id="note" maxlength="4000" placeholder="Who presented, anyone missing, what to remember"></textarea></label>
+    <label class="check"><input type="checkbox" id="flag">Follow up on this group</label>
+
+    <div class="foot">
+      <button class="btn primary" id="nextG" type="button">Next group</button>
+      <button class="btn" id="clear" type="button">Clear score</button>
+    </div>
+  </div>
+</main>
+<div class="toast" id="toast" hidden><span id="toastT"></span><button id="toastU" type="button">Undo</button></div>
+
+<script>
+{
+const RUBRIC = [
+  {k: "w", name: "Walkthrough", short: "Walkthrough", max: 15, d: "A clear three-minute walkthrough and answers to questions, with every member taking part.", c: [15, 14, 13, 12, 11, 10, 9, 8]},
+];
+const KEY = "data120-poster-grades-v1", LIMIT = 180;
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
+const mmss = s => Math.floor(s / 60) + ":" + String(Math.floor(s % 60)).padStart(2, "0");
+
+function blank(n) { return {n: +n, title: "", s: Object.fromEntries(RUBRIC.map(q => [q.k, null])), note: "", flag: false, secs: null, at: 0}; }
+function clean(n, v) {
+  const r = blank(n);
+  if (!v || typeof v !== "object") return r;
+  if (typeof v.title === "string") r.title = v.title.slice(0, 140);
+  if (typeof v.note === "string") r.note = v.note.slice(0, 4000);
+  r.flag = v.flag === true;
+  r.secs = Number.isFinite(v.secs) ? Math.max(0, Math.round(v.secs)) : null;
+  r.at = Number.isFinite(v.at) ? v.at : 0;
+  const s = v.s && typeof v.s === "object" ? v.s : {};
+  for (const q of RUBRIC) { const x = s[q.k]; r.s[q.k] = Number.isFinite(x) ? Math.min(q.max, Math.max(0, Math.round(x))) : null; }
+  return r;
+}
+
+let S = {g: {}, dirty: [], count: 21, tm: null, lastBackup: null, since: []};
+try {
+  const v = JSON.parse(localStorage.getItem(KEY) || "null");
+  if (v && typeof v === "object") {
+    for (const k in (v.g || {})) if (+k > 0) S.g[k] = clean(k, v.g[k]);
+    S.dirty = Array.isArray(v.dirty) ? v.dirty.map(String) : [];
+    S.count = Number.isFinite(v.count) && v.count >= 1 && v.count <= 40 ? v.count : 21;
+    S.tm = v.tm && typeof v.tm === "object" ? v.tm : null;
+    S.lastBackup = Number.isFinite(v.lastBackup) ? v.lastBackup : null;
+    S.since = Array.isArray(v.since) ? v.since.map(String) : [];
+  }
+} catch (e) {}
+const dirty = new Set(S.dirty);
+const rec = n => S.g[n] || (S.g[n] = blank(n));
+const peek = n => S.g[n] || blank(n);
+const scored = r => RUBRIC.filter(q => r.s[q.k] != null).length;
+const total = r => RUBRIC.reduce((a, q) => a + (r.s[q.k] || 0), 0);
+const done = r => scored(r) === RUBRIC.length;
+const docId = n => "g" + String(n).padStart(2, "0");
+function persist() { try { localStorage.setItem(KEY, JSON.stringify({g: S.g, dirty: [...dirty], count: S.count, tm: S.tm, lastBackup: S.lastBackup, since: S.since})); } catch (e) {} }
+try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}
+
+// ---- earlier versions, kept on the phone beside the grades
+const HKEY = "data120-poster-grades-history-v1";
+let H = [];
+try { const h = JSON.parse(localStorage.getItem(HKEY) || "[]"); if (Array.isArray(h)) H = h.filter(x => x && Number.isFinite(x.at) && x.g && typeof x.g === "object").slice(-40); } catch (e) {}
+const when = ms => new Date(ms).toLocaleString([], {weekday: "short", hour: "numeric", minute: "2-digit"});
+const gradedIn = g => Object.values(g).filter(r => r && r.s && Number.isFinite(r.s.w)).length;
+function snap(why) {
+  const g = JSON.parse(JSON.stringify(S.g)), last = H[H.length - 1];
+  if (!gradedIn(g) && !Object.values(g).some(r => r && (r.note || r.title))) return;
+  if (last && JSON.stringify(last.g) === JSON.stringify(g)) return;
+  H.push({at: Date.now(), why, g}); H = H.slice(-40);
+  for (let keep = 40; keep > 0; keep = Math.floor(keep / 2)) {
+    try { localStorage.setItem(HKEY, JSON.stringify(H.slice(-keep))); H = H.slice(-keep); break; } catch (e) {}
+  }
+  renderHist();
+}
+function renderHist() {
+  const el = document.getElementById("hist"); if (!el) return;
+  if (!H.length) { el.innerHTML = '<p class="small">None yet. The first is kept as soon as you start grading.</p>'; return; }
+  el.innerHTML = H.map((h, i) => [h, i]).reverse().map(([h, i]) => `<div class="hrow"><span><b>${esc(when(h.at))}</b>, ${esc(h.why)}, ${gradedIn(h.g)} graded</span><button class="btn" type="button" data-i="${i}">Restore</button></div>`).join("");
+}
+
+// ---- sync: every change is kept on the phone first, then written to the artifact's database
+let C = null, db = null, dbState = "wait", gotServer = false, stale = false, err = "", countBusy = false;
+const inflight = new Set(), again = new Set(), waits = {};
+const body = r => ({n: r.n, title: r.title, s: {...r.s}, note: r.note, flag: r.flag, secs: r.secs, at: r.at});
+function touch(n) {
+  n = String(n); rec(n).at = Date.now(); dirty.add(n);
+  if (!S.since.includes(n)) S.since.push(n);
+  persist();
+  if (!H.length || Date.now() - H[H.length - 1].at > 120000) snap("while grading");
+  renderBackup();
+  clearTimeout(waits[n]); waits[n] = setTimeout(() => flush(n), 600); status();
+}
+async function flush(n) {
+  if (!db || !dirty.has(n)) return status();
+  if (inflight.has(n)) { again.add(n); return; }
+  inflight.add(n); status();
+  const at = rec(n).at;
+  try { await db.collection("grades").doc(docId(n)).set(body(rec(n))); if (rec(n).at === at) dirty.delete(n); err = ""; }
+  catch (e) { err = (e && e.code) || "unavailable"; }
+  inflight.delete(n); persist();
+  if (again.delete(n)) flush(n);
+  status();
+}
+function flushAll() { if (db) for (const n of [...dirty]) flush(n); }
+setInterval(() => { if (dirty.size && !inflight.size) flushAll(); }, 15000);
+addEventListener("online", flushAll);
+
+function status() {
+  let t = "Saved", w = false;
+  if (dbState === "wait") t = "Connecting";
+  else if (dbState === "none") t = "Saved on this phone";
+  else if (["quota_exceeded", "invalid_argument", "revoked", "not_granted", "capability_disabled"].includes(err)) { t = "Not syncing. Kept on this phone"; w = true; }
+  else if (inflight.size) t = "Saving";
+  else if (dirty.size) { t = "On this phone. Syncs when online"; w = true; }
+  else if (stale && !gotServer) { t = "Can't reach saved grades yet"; w = true; }
+  for (const el of document.querySelectorAll(".sync")) { el.textContent = t; el.classList.toggle("warn", w); }
+}
+
+function connect() { dbState = "none"; status(); }
+
+// ---- list view
+let cur = null, dl = null;
+function nextOpen(from) {
+  const N = S.count;
+  for (let i = 1; i <= N; i++) { const n = ((from + i - 1) % N) + 1; if (!done(peek(n))) return n; }
+  return null;
+}
+function renderList() {
+  const N = S.count; let tiles = "", rows = "";
+  const fin = [];
+  for (let n = 1; n <= N; n++) {
+    const r = peek(n), k = scored(r), t = total(r);
+    const st = k === 0 ? "empty" : k < RUBRIC.length ? "part" : "done";
+    if (st === "done") fin.push(t);
+    const sub = r.title ? esc(r.title) : st === "empty" ? "Not yet" : "";
+    const lab = "Group " + n + ", " + (st === "empty" ? "not graded" : t + " out of 15") + (r.flag ? ", follow up" : "");
+    tiles += `<button class="tile ${st}" type="button" data-n="${n}" aria-label="${esc(lab)}"><span class="tag">Group ${n}</span><span class="sheet"><b class="sc">${k ? t : ""}</b><span class="tt">${sub}</span>${r.flag ? '<span class="fl">Follow up</span>' : ""}</span></button>`;
+    if (k) rows += `<tr><td><a href="#group-${n}">Group ${n}</a>${r.flag ? ' <span class="fl">Follow up</span>' : ""}</td>${RUBRIC.map(q => `<td>${r.s[q.k] == null ? '<span class="muted">?</span>' : r.s[q.k]}</td>`).join("")}<td>${r.secs == null ? "" : mmss(r.secs)}</td></tr>`;
+  }
+  $("wall").innerHTML = tiles;
+  if (fin.length) {
+    const avg = fin.reduce((a, b) => a + b, 0) / fin.length;
+    $("sum").innerHTML = `<b>${fin.length} of ${N}</b> graded. Average <b>${avg.toFixed(1)}</b> out of 15, from ${Math.min(...fin)} to ${Math.max(...fin)}.`;
+  } else $("sum").textContent = "None graded yet. Tap a group when you reach its poster.";
+  const nx = nextOpen(0);
+  $("nextUp").hidden = nx == null; if (nx != null) $("nextUp").textContent = "Grade Group " + nx;
+  $("res").innerHTML = rows ? `<thead><tr><th>Group</th>${RUBRIC.map(q => `<th>${q.short}<br>${q.max}</th>`).join("")}<th>Time</th></tr></thead><tbody>${rows}</tbody>` : "";
+  $("resNote").textContent = rows ? "" : "Scores appear here as you grade.";
+  $("cVal").textContent = N;
+  renderBackup();
+}
+function renderBackup() {
+  const n = S.since.length, b = $("backup");
+  const any = Object.values(S.g).some(r => scored(r) || r.note || r.title);
+  b.classList.toggle("due", n >= 3);
+  b.textContent = n >= 3 ? "Back up now: " + n + " groups not backed up" : "Back up";
+  for (const id of ["bkTop", "bkPill"]) { $(id).hidden = n < 3; $(id).textContent = "Back up now (" + n + ")"; }
+  $("bkNote").textContent = S.lastBackup
+    ? "Last backup " + when(S.lastBackup) + "." + (n ? " " + n + (n > 1 ? " groups" : " group") + " changed since." : " Nothing changed since.")
+    : any ? "No backup yet. Back up every few groups." : "Back up every few groups: save to Files, AirDrop to your Mac, or mail it to yourself.";
+}
+$("wall").addEventListener("click", e => { const b = e.target.closest(".tile"); if (b) location.hash = "group-" + b.dataset.n; });
+$("nextUp").onclick = () => { const n = nextOpen(0); if (n) location.hash = "group-" + n; };
+
+// ---- export
+function csv() {
+  const cell = v => { v = v == null ? "" : String(v); if (/^[=+\-@]/.test(v)) v = "'" + v; return /[",\n\r]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+  const head = ["Group", "Poster title", ...RUBRIC.map(q => q.name + " (" + q.max + ")"), "Walkthrough time", "Follow up", "Notes"];
+  const out = [head.map(cell).join(",")];
+  for (let n = 1; n <= S.count; n++) {
+    const r = peek(n);
+    out.push([n, r.title, ...RUBRIC.map(q => r.s[q.k]), r.secs == null ? "" : mmss(r.secs), r.flag ? "Yes" : "", r.note].map(cell).join(","));
+  }
+  return out.join("\r\n") + "\r\n";
+}
+const msg = t => { $("msg").textContent = t; };
+$("copy").onclick = () => {
+  const text = csv();
+  const show = () => { const b = $("csvBox"); b.value = text; b.hidden = false; b.focus(); b.select(); msg("Select all in the box and copy."); };
+  try { navigator.clipboard.writeText(text).then(() => { $("csvBox").hidden = true; msg("Copied. Paste it into Excel or a note."); }, show); } catch (e) { show(); }
+};
+function stamp() { const d = new Date(), p = x => String(x).padStart(2, "0"); return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate()) + "_" + p(d.getHours()) + p(d.getMinutes()); }
+function download(name, text) {
+  const u = URL.createObjectURL(new Blob([text], {type: "text/csv"}));
+  const a = document.createElement("a"); a.href = u; a.download = name;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 5000);
+}
+function tell(s) { msg(s); $("toastT").textContent = s; $("toastU").hidden = true; undo = null; $("toast").hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => { $("toast").hidden = true; }, 6000); }
+async function backup() {
+  const text = csv(), name = "DATA120_walkthrough_" + stamp() + ".csv";
+  let shared = false;
+  try {
+    const f = new File([text], name, {type: "text/csv"});
+    if (navigator.canShare && navigator.canShare({files: [f]})) { await navigator.share({files: [f]}); shared = true; }
+  } catch (err) { if (err && err.name === "AbortError") { tell("Backup cancelled. Nothing was saved."); return; } }
+  if (!shared) { try { download(name, text); } catch (err) { tell("Could not save here. Use Copy CSV and paste it into a note."); return; } }
+  S.lastBackup = Date.now(); S.since = []; persist(); renderBackup();
+  tell(shared ? "Backed up " + when(S.lastBackup) + "." : "Saved " + name + ". On iPhone: Files app, Downloads.");
+}
+$("backup").onclick = () => { backup(); };
+$("backup2").onclick = () => { backup(); };
+$("bkTop").onclick = () => { backup(); };
+$("bkPill").onclick = () => { backup(); };
+$("hist").addEventListener("click", e => {
+  const b = e.target.closest("[data-i]"), h = b && H[+b.dataset.i]; if (!h) return;
+  snap("before restoring");
+  S.g = {}; for (const k in h.g) if (+k > 0) S.g[k] = clean(k, h.g[k]);
+  S.tm = null; S.since = Object.keys(S.g); persist(); renderList(); renderHist();
+  $("histMsg").textContent = "Restored the version from " + when(h.at) + ". What was there before is now the newest earlier version.";
+});
+function parseCSV(text) {
+  const rows = []; let row = [], f = "", q = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (q) { if (c === '"') { if (text[i + 1] === '"') { f += '"'; i++; } else q = false; } else f += c; }
+    else if (c === '"') q = true;
+    else if (c === ",") { row.push(f); f = ""; }
+    else if (c === "\n" || c === "\r") { if (c === "\r" && text[i + 1] === "\n") i++; row.push(f); rows.push(row); row = []; f = ""; }
+    else f += c;
+  }
+  if (f || row.length) { row.push(f); rows.push(row); }
+  return rows.filter(r => r.some(x => x.trim()));
+}
+$("loadFile").addEventListener("change", async e => {
+  const f = e.target.files && e.target.files[0]; e.target.value = ""; if (!f) return;
+  const say = s => { $("loadMsg").textContent = s; };
+  let text = ""; try { text = await f.text(); } catch (err) { return say("Could not read that file."); }
+  const rows = parseCSV(text.replace(/^\uFEFF/, "")), head = (rows.shift() || []).map(h => h.trim().toLowerCase());
+  const col = name => head.indexOf(name.toLowerCase());
+  const iG = col("Group"), iT = col("Poster title"), iW = col("Walkthrough (15)"), iS = col("Walkthrough time"), iF = col("Follow up"), iN = col("Notes");
+  if (iG < 0 || iW < 0) return say("That file is not a backup from this page.");
+  const un = v => /^'[=+\-@]/.test(v || "") ? v.slice(1) : (v || "");
+  const got = [];
+  for (const r of rows) {
+    const n = parseInt(r[iG], 10); if (!(n >= 1 && n <= 40)) continue;
+    const w = (r[iW] || "").trim(), m = (r[iS] || "").trim().match(/^(\d+):(\d{2})$/);
+    got.push([n, {title: un(r[iT]), s: {w: w === "" ? null : +w}, note: un(r[iN]), flag: /^yes$/i.test((r[iF] || "").trim()), secs: m ? +m[1] * 60 + +m[2] : null, at: Date.now()}]);
+  }
+  if (!got.length) return say("No groups found in that file.");
+  snap("before loading a file");
+  for (const [n, v] of got) { S.g[n] = clean(n, v); if (n > S.count) S.count = n; }
+  S.tm = null; S.since = []; S.lastBackup = Date.now(); persist(); renderList(); renderHist();
+  say("Loaded " + got.length + " groups from " + f.name + ".");
+});
+let armed = 0;
+$("wipe").onclick = () => {
+  if (Date.now() - armed > 4000) { armed = Date.now(); $("wipe").textContent = "Tap again to clear all"; setTimeout(() => { if (armed) $("wipe").textContent = "Clear all grades on this phone"; }, 4000); return; }
+  snap("before clearing all");
+  armed = 0; S.g = {}; S.tm = null; S.since = []; dirty.clear(); persist(); renderList();
+  $("wipe").textContent = "Clear all grades on this phone"; $("wipeMsg").textContent = "All grades cleared. They are still under Earlier versions and restoring.";
+};
+async function setCount(c) {
+  c = Math.max(1, Math.min(40, c)); S.count = c; persist(); renderList();
+  if (!db) return;
+  countBusy = true;
+  try { await db.doc("setup/groups").set({count: c}); } catch (e) {}
+  countBusy = false;
+}
+$("cMinus").onclick = () => setCount(S.count - 1);
+$("cPlus").onclick = () => setCount(S.count + 1);
+
+// ---- group view
+$("crit").innerHTML = RUBRIC.map(q => `<section class="cr" data-k="${q.k}">
+  <div class="crh"><h3>${q.name} <span class="mx">of ${q.max}</span></h3>
+    <div class="step"><button class="sb" type="button" data-d="-1" aria-label="One point less for ${q.name}">&minus;</button><output class="val unset" id="v-${q.k}" aria-live="polite">0</output><button class="sb" type="button" data-d="1" aria-label="One point more for ${q.name}">+</button></div></div>
+  <p class="cd">${q.d}</p>
+  <div class="chips" role="group" aria-label="${q.name} score">${q.c.map(v => `<button class="chip" type="button" data-v="${v}" aria-pressed="false">${v}</button>`).join("")}</div>
+</section>`).join("");
+
+function setScore(k, v) {
+  const q = RUBRIC.find(x => x.k === k), r = rec(cur);
+  r.s[k] = Math.min(q.max, Math.max(0, v)); touch(cur); updateGrade();
+}
+$("crit").addEventListener("click", e => {
+  const sec = e.target.closest(".cr"); if (!sec || !cur) return;
+  const k = sec.dataset.k, q = RUBRIC.find(x => x.k === k), now = rec(cur).s[k];
+  const chip = e.target.closest(".chip"), sb = e.target.closest(".sb");
+  if (chip) setScore(k, +chip.dataset.v);
+  else if (sb) setScore(k, now == null ? (+sb.dataset.d < 0 ? q.max - 1 : q.max) : now + +sb.dataset.d);
+});
+function updateGrade() {
+  if (!cur) return;
+  const r = peek(cur);
+  for (const q of RUBRIC) {
+    const v = r.s[q.k], o = $("v-" + q.k);
+    o.textContent = v == null ? "0" : v; o.classList.toggle("unset", v == null);
+    for (const c of document.querySelectorAll(`.cr[data-k="${q.k}"] .chip`)) c.setAttribute("aria-pressed", String(v === +c.dataset.v));
+  }
+  if (document.activeElement !== $("title")) $("title").value = r.title;
+  if (document.activeElement !== $("note")) $("note").value = r.note;
+  $("flag").checked = r.flag;
+  const nx = nextOpen(+cur);
+  $("nextG").textContent = nx && nx !== +cur ? "Next: Group " + nx : "Back to all groups";
+  drawClock();
+}
+$("title").addEventListener("input", e => { rec(cur).title = e.target.value.slice(0, 140); touch(cur); });
+$("note").addEventListener("input", e => { rec(cur).note = e.target.value.slice(0, 4000); touch(cur); });
+$("flag").addEventListener("change", e => { rec(cur).flag = e.target.checked; touch(cur); });
+$("back").onclick = () => { location.hash = "wall"; };
+$("nextG").onclick = () => { const nx = nextOpen(+cur); location.hash = nx && nx !== +cur ? "group-" + nx : "wall"; };
+
+let toastTimer = 0, undo = null;
+function toast(t, fn) { $("toastT").textContent = t; undo = fn; $("toastU").hidden = false; $("toast").hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => { $("toast").hidden = true; undo = null; }, 7000); }
+$("toastU").onclick = () => { if (undo) undo(); $("toast").hidden = true; undo = null; };
+$("clear").onclick = () => {
+  const n = cur, r = rec(n), keep = {...r.s}, secs = r.secs;
+  snap("before clearing Group " + n);
+  for (const q of RUBRIC) r.s[q.k] = null; r.secs = null;
+  if (S.tm && S.tm.n === n) S.tm = {n, start: null, acc: 0};
+  touch(n); updateGrade();
+  toast("Group " + n + " score cleared.", () => { const x = rec(n); x.s = keep; x.secs = secs; if (S.tm && S.tm.n === n) S.tm.acc = (secs || 0) * 1000; touch(n); if (cur === n) updateGrade(); else renderList(); });
+};
+
+// ---- walkthrough timer: one at a time, kept with the group it was started for
+const elapsed = () => S.tm ? S.tm.acc + (S.tm.start ? Date.now() - S.tm.start : 0) : 0;
+function stopTimer() {
+  if (!S.tm) return;
+  const n = S.tm.n;
+  if (S.tm.start) { S.tm.acc = elapsed(); S.tm.start = null; rec(n).secs = Math.round(S.tm.acc / 1000); touch(n); }
+  persist();
+}
+function drawClock() {
+  if (!cur) return;
+  const e = elapsed() / 1000, left = LIMIT - e, over = left < 0;
+  $("clock").textContent = over ? "+" + mmss(-left) : mmss(Math.ceil(left));
+  $("tlab").textContent = over ? "Past 3 minutes" : e > 0 ? "Walkthrough" : "Walkthrough, 3 minutes";
+  $("timer").classList.toggle("over", over);
+  $("tfill").style.width = Math.min(100, e / LIMIT * 100) + "%";
+  const run = !!(S.tm && S.tm.start);
+  $("tgo").textContent = run ? "Pause" : e > 0 ? "Resume" : "Start";
+}
+$("tgo").onclick = () => {
+  if (S.tm.start) stopTimer(); else { S.tm.start = Date.now(); persist(); }
+  drawClock();
+};
+$("treset").onclick = () => { S.tm = {n: cur, start: null, acc: 0}; const r = rec(cur); if (r.secs != null) { r.secs = null; touch(cur); } persist(); drawClock(); };
+setInterval(() => { if (cur && S.tm && S.tm.start) drawClock(); }, 250);
+
+function openGroup(n) {
+  n = String(n);
+  if (S.tm && String(S.tm.n) !== n) stopTimer();
+  if (!S.tm || String(S.tm.n) !== n) S.tm = {n, start: null, acc: (peek(n).secs || 0) * 1000};
+  persist();
+  cur = n;
+  $("top").hidden = true; $("list").hidden = true; $("grade").hidden = false;
+  $("gname").textContent = "Group " + n;
+  $("title").value = peek(n).title; $("note").value = peek(n).note;
+  updateGrade(); scrollTo(0, 0); status();
+}
+function showList() {
+  cur = null;
+  $("grade").hidden = true; $("top").hidden = false; $("list").hidden = false;
+  renderList(); status();
+}
+function refresh() { if (cur) updateGrade(); else renderList(); }
+function route() {
+  const m = /^#group-(\d+)$/.exec(location.hash);
+  if (m && +m[1] >= 1 && +m[1] <= S.count) openGroup(+m[1]); else showList();
+}
+addEventListener("hashchange", route);
+renderHist(); route(); status(); connect();
+}
+</script>
+</body>
+</html>
